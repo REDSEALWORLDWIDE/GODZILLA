@@ -1,20 +1,86 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wiki</title>
-<link rel="stylesheet" href="assets/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Preview</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+    }
+    video {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;   /* change to "contain" to show the whole video with no cropping */
+      background: #000;
+    }
+    #start {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font: 24px Arial, sans-serif;
+      cursor: pointer;
+    }
+  </style>
 </head>
-<body data-view="index">
-<header><div class="wrap bar">
-  <a class="brand" href="index.html"></a>
-  <nav><a href="index.html">Home</a><a href="search.html">Search</a></nav>
-  <form class="quick" action="search.html"><input name="q" type="search" placeholder="Search the wiki" aria-label="Search the wiki"></form>
-</div></header>
-<main class="wrap" id="app"><p class="muted">Loading…</p></main>
-<footer class="wrap muted"></footer>
-<noscript><p class="wrap">This wiki needs JavaScript turned on.</p></noscript>
-<script src="assets/wiki.js"></script>
+<body>
+
+  <video id="player" src="VIDEO/PREVIEW.mp4" preload="auto" playsinline></video>
+  <div id="start">Click to play</div>
+
+  <script>
+    var video = document.getElementById("player");
+    var start = document.getElementById("start");
+
+    // Try to play with sound right away. If the browser blocks it, ask for a click.
+    var attempt = video.play();
+    if (attempt !== undefined) {
+      attempt.catch(function () {
+        start.style.display = "flex";
+      });
+    }
+
+    // A click or tap starts the video and goes fullscreen.
+    document.addEventListener("click", function () {
+      start.style.display = "none";
+      video.play().catch(function () {
+        start.style.display = "flex";
+      });
+
+      var page = document.documentElement;
+      var goFull = page.requestFullscreen || page.webkitRequestFullscreen;
+      if (goFull && !document.fullscreenElement) {
+        var result = goFull.call(page);
+        if (result) result.catch(function () {});
+      }
+    });
+
+    // When the video finishes, close the tab.
+    video.addEventListener("ended", function () {
+      window.close();
+
+      // Some browsers refuse to let a page close its own tab.
+      // In that case, leave for a blank page.
+      setTimeout(function () {
+        window.location.replace("about:blank");
+      }, 500);
+    });
+
+    video.addEventListener("error", function () {
+      start.textContent = "Video not found: VIDEO/PREVIEW.mp4";
+      start.style.display = "flex";
+    });
+  </script>
+
 </body>
 </html>

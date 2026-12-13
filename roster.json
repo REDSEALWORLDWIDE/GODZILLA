@@ -1,8 +1,0 @@
----
-layout: null
----
-{% comment %} GitHub builds this list automatically. Do not edit. {% endcomment %}
-{
-"pages": [{% assign sep = "" %}{% for f in site.static_files %}{% assign dir = f.path | slice: 0, 7 %}{% assign ext = f.extname | downcase %}{% if dir == "/pages/" and ext == ".ini" %}{{ sep }}{{ f.path | jsonify }}{% assign sep = "," %}{% endif %}{% endfor %}],
-"images": [{% assign sep = "" %}{% for f in site.static_files %}{% assign dir = f.path | slice: 0, 8 %}{% if dir == "/images/" %}{{ sep }}{{ f.path | jsonify }}{% assign sep = "," %}{% endif %}{% endfor %}]
-}
