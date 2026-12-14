@@ -1,146 +1,388 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Preview</title>
-  <style>
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #000;
-    }
-    video {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 100%;
-      height: 100%;
-      object-fit: contain;  /* keeps the aspect ratio, with black bars where needed */
-      background: #000;
-    }
-    body.out { background: #222; }
-    #start {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 30px;
-      text-align: center;
-      color: #fff;
-      font: 24px Arial, sans-serif;
-      text-shadow: 0 0 6px #000;
-      display: none;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GODZILLA // Download</title>
+<meta name="description" content="Download GODZILLA for Xbox 360.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="cover.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Noto+Sans+JP:wght@900&display=swap" rel="stylesheet">
+<style>
+  :root { --red:#e3061b; --hot:#ff2b3c; --dim:#5a0008; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:#000; overflow:hidden; color:#fff;
+    font-family:'Orbitron', sans-serif; -webkit-font-smoothing:antialiased; user-select:none; }
+
+  #stage { position:fixed; inset:0; opacity:0; transition:opacity 1.6s ease; touch-action:none; }
+  #stage.on { opacity:1; }
+  #stage canvas { display:block; width:100%; height:100%; outline:none; }
+
+  /* ---------- overlays ---------- */
+  .fx { position:fixed; inset:0; pointer-events:none; }
+  #vig  { background:radial-gradient(ellipse at 50% 55%, transparent 45%, rgba(0,0,0,.55) 75%, #000 100%); }
+  #scan { background:repeating-linear-gradient(0deg, rgba(255,255,255,.028) 0 1px, transparent 1px 3px); mix-blend-mode:overlay; }
+  #sweep { background:linear-gradient(180deg, transparent 0%, rgba(255,30,50,.06) 50%, transparent 100%);
+    height:22vh; animation:sweep 7s linear infinite; }
+  @keyframes sweep { from { transform:translateY(-25vh); } to { transform:translateY(125vh); } }
+  #flash { background:radial-gradient(circle at 50% 58%, rgba(255,40,60,.75), rgba(120,0,10,.25) 40%, transparent 70%);
+    opacity:0; }
+  #flash.go { animation:flash .9s ease-out; }
+  @keyframes flash { 0% { opacity:1; } 100% { opacity:0; } }
+
+  /* HUD frame corners */
+  .corner { position:fixed; width:46px; height:46px; border:2px solid var(--red); opacity:.75; pointer-events:none;
+    filter:drop-shadow(0 0 6px rgba(255,20,40,.8)); }
+  .c1 { top:18px; left:18px;  border-right:0; border-bottom:0; }
+  .c2 { top:18px; right:18px; border-left:0;  border-bottom:0; }
+  .c3 { bottom:18px; left:18px;  border-right:0; border-top:0; }
+  .c4 { bottom:18px; right:18px; border-left:0;  border-top:0; }
+
+  /* ---------- title header ---------- */
+  header { position:fixed; top:0; left:0; right:0; display:flex; flex-direction:column; align-items:center;
+    padding-top:clamp(18px, 4vh, 44px); pointer-events:none; z-index:5;
+    animation:drop 1.2s cubic-bezier(.2,.9,.2,1) both; }
+  @keyframes drop { from { opacity:0; transform:translateY(-30px); letter-spacing:.5em; } to { opacity:1; transform:none; } }
+
+  .bar { display:flex; align-items:center; gap:14px; font-size:clamp(9px, 1.1vw, 12px); letter-spacing:.42em;
+    color:var(--hot); text-shadow:0 0 8px rgba(255,30,50,.9); }
+  .bar .seg { width:clamp(40px, 9vw, 130px); height:2px; background:linear-gradient(90deg, transparent, var(--red)); position:relative; }
+  .bar .seg.r { background:linear-gradient(270deg, transparent, var(--red)); }
+  .bar .dot { width:7px; height:7px; background:var(--hot); transform:rotate(45deg); box-shadow:0 0 10px var(--hot);
+    animation:blink 1.4s steps(2) infinite; }
+  @keyframes blink { 50% { opacity:.2; } }
+
+  h1 { position:relative; margin:.12em 0 0; font-weight:900; font-style:italic;
+    font-size:clamp(52px, 10vw, 138px); line-height:.95; letter-spacing:.08em; padding:0 .1em;
+    color:transparent; background:linear-gradient(180deg, #ff6a6a 0%, #ff1a2b 38%, #c2000f 62%, #6d0007 100%);
+    -webkit-background-clip:text; background-clip:text;
+    filter:drop-shadow(0 0 18px rgba(255,10,30,.55)) drop-shadow(0 6px 0 #000); transform:skewX(-6deg); }
+  h1::before, h1::after { content:attr(data-text); position:absolute; inset:0; padding:0 .1em;
+    -webkit-background-clip:text; background-clip:text; color:transparent; opacity:0; }
+  h1::before { background:linear-gradient(#ff2b3c,#ff2b3c); -webkit-background-clip:text; background-clip:text;
+    animation:glitchA 5.5s infinite; }
+  h1::after  { background:linear-gradient(#ffffff,#ffb0b0); -webkit-background-clip:text; background-clip:text;
+    animation:glitchB 5.5s infinite; }
+  @keyframes glitchA { 0%,91%,100% { opacity:0; transform:none; clip-path:inset(0 0 0 0); }
+    92% { opacity:.9; transform:translate(-6px,1px); clip-path:inset(12% 0 60% 0); }
+    94% { opacity:.9; transform:translate(5px,-2px); clip-path:inset(55% 0 20% 0); }
+    96% { opacity:.7; transform:translate(-3px,0);   clip-path:inset(30% 0 40% 0); } }
+  @keyframes glitchB { 0%,92%,100% { opacity:0; transform:none; }
+    93% { opacity:.35; transform:translate(4px,0); clip-path:inset(70% 0 5% 0); }
+    95% { opacity:.25; transform:translate(-5px,1px); clip-path:inset(5% 0 75% 0); } }
+
+  .sub { display:flex; align-items:center; gap:16px; margin-top:.35em; }
+  .sub .line { width:clamp(50px, 14vw, 210px); height:1px; background:linear-gradient(90deg, transparent, rgba(255,40,60,.9)); }
+  .sub .line.r { background:linear-gradient(270deg, transparent, rgba(255,40,60,.9)); }
+  .jp { font-family:'Noto Sans JP', sans-serif; font-weight:900; font-size:clamp(16px, 2.2vw, 28px); letter-spacing:.3em;
+    color:#fff; text-shadow:0 0 10px rgba(255,30,50,.9), 0 0 24px rgba(255,0,20,.6); padding-left:.3em; }
+</style>
 </head>
 <body>
+  <div id="stage"></div>
 
-  <video id="player" src="VIDEO/PREVIEW.mp4" preload="auto" autoplay playsinline></video>
-  <div id="start">Click for sound</div>
+  <div class="fx" id="vig"></div>
+  <div class="fx" id="scan"></div>
+  <div class="fx" id="sweep"></div>
+  <div class="fx" id="flash"></div>
+  <div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
 
-  <script src="settings.js"></script>
-  <script>
-    var video = document.getElementById("player");
-    var message = document.getElementById("start");
-    var audio = null;
-    var gain = null;
-    var finished = false;
+  <a id="discord" href="https://discord.gg/br8YemqVMw" target="_blank" rel="noopener">JOIN <span>DISCORD.GG/BR8YEMQVMW</span></a>
+  <style>
+    #discord { position:fixed; left:50%; bottom:clamp(16px,3.5vh,34px); transform:translateX(-50%); z-index:5;
+      font-size:clamp(10px,1.1vw,13px); letter-spacing:.32em; color:rgba(255,255,255,.7); text-decoration:none;
+      padding:8px 18px; border:1px solid rgba(227,6,27,.55); background:rgba(20,0,2,.45);
+      text-shadow:0 0 8px rgba(255,30,50,.6); transition:all .25s; white-space:nowrap; }
+    #discord span { color:var(--hot); }
+    #discord:hover { color:#fff; border-color:var(--hot); box-shadow:0 0 16px rgba(255,20,40,.55); }
+  </style>
+  <header>
+    <div class="bar"><span class="seg"></span><span class="dot"></span><span>XBOX 360</span><span class="dot"></span><span class="seg r"></span></div>
+    <h1 data-text="GODZILLA">GODZILLA</h1>
+    <div class="sub"><span class="line"></span><span class="jp">ゴジラ</span><span class="line r"></span></div>
+  </header>
 
-    // Play with sound if allowed. If not, play muted so it still starts.
-    function playNow() {
-      video.play().catch(function () {
-        video.muted = true;
-        message.style.display = "block";
-        video.play().catch(function () {});
-      });
-    }
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 
-    // Web Audio is what lets the volume go above 100%.
-    function setUpBoost() {
-      if (location.protocol === "file:") return;   // only works on a real website
-      var AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      if (!audio) audio = new AudioCtx();
-      audio.resume().then(function () {
-        if (gain || audio.state !== "running") return;
-        gain = audio.createGain();
-        audio.createMediaElementSource(video).connect(gain);
-        gain.connect(audio.destination);
-      });
-    }
+/* ================= SETTINGS ================= */
+const DOWNLOAD_URL  = 'Downloads/GODZILLA.zip';   // the file that downloads when the case is clicked
+const DOWNLOAD_NAME = 'GODZILLA.zip';
+const COVER_URL     = 'cover.png';                // front cover art
+const FBX_URL       = 'models/xbox360_case.fbx';  // optional: your own .fbx case (uses the built-in case if missing)
+/* ============================================ */
 
-    document.addEventListener("click", function () {
-      var page = document.documentElement;
-      var goFull = page.requestFullscreen || page.webkitRequestFullscreen;
-      if (goFull && !document.fullscreenElement) {
-        var result = goFull.call(page);
-        if (result) result.catch(function () {});
-      }
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+stage.appendChild(renderer.domElement);
+const canvas = renderer.domElement;
 
-      setUpBoost();
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x030000);
+scene.fog = new THREE.FogExp2(0x090001, 0.055);
 
-      // If it was playing silently, start over with sound.
-      if (video.muted) {
-        video.muted = false;
-        video.currentTime = 0;
-        message.style.display = "none";
-      }
-      playNow();
-    });
+const camera = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, 0.1, 120);
+function frameCamera() {
+  const portrait = innerWidth / innerHeight < 0.9;
+  camera.position.set(0, 0.25, portrait ? 8.4 : 6.3);
+  camera.lookAt(0, portrait ? -0.05 : -0.12, 0);
+}
+frameCamera();
 
-    // Shrink, grow, and boost based on the video's own clock.
-    function update() {
-      var t = video.currentTime;
-      var active = t >= SETTINGS.EFFECT_START && t < SETTINGS.EFFECT_END;
-      var out = false;
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
 
-      if (active) {
-        var cycle = SETTINGS.OUT_SECONDS + SETTINGS.IN_SECONDS;
-        out = (t - SETTINGS.EFFECT_START) % cycle < SETTINGS.OUT_SECONDS;
-      }
+/* ---------- helpers ---------- */
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const glowTex = canvasTex(256, 256, (g, w, h) => {
+  const r = g.createRadialGradient(w/2, h/2, 0, w/2, h/2, w/2);
+  r.addColorStop(0, 'rgba(255,60,70,1)'); r.addColorStop(.25, 'rgba(255,20,40,.55)');
+  r.addColorStop(.6, 'rgba(160,0,15,.15)'); r.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = r; g.fillRect(0, 0, w, h);
+});
+const add = (color, opacity, extra = {}) => new THREE.MeshBasicMaterial(Object.assign({
+  color, transparent:true, opacity, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide }, extra));
 
-      var size = out ? SETTINGS.SHRUNK_SIZE + "%" : "100%";
-      video.style.width = size;
-      video.style.height = size;
-      document.body.classList.toggle("out", out);
+/* ---------- lights ---------- */
+scene.add(new THREE.AmbientLight(0x2a0a0a, 1.2));
+const key = new THREE.DirectionalLight(0xfff1ee, 1.5); key.position.set(2.5, 3, 5); scene.add(key);
+const fill = new THREE.DirectionalLight(0xff3344, 0.6); fill.position.set(-4, 0.5, 2); scene.add(fill);
+const rimL = new THREE.PointLight(0xff1025, 40, 14); rimL.position.set(-3, 1.6, -2.2); scene.add(rimL);
+const rimR = new THREE.PointLight(0xff1025, 40, 14); rimR.position.set(3, -0.4, -2.2); scene.add(rimR);
+const under = new THREE.PointLight(0xff0018, 14, 6); under.position.set(0, -1.9, 0.8); scene.add(under);
 
-      if (gain) gain.gain.value = active ? SETTINGS.VOLUME_BOOST : 1;
-    }
+/* ---------- destroyed skyline + horizon burn ---------- */
+const horizon = new THREE.Mesh(new THREE.PlaneGeometry(140, 40), new THREE.MeshBasicMaterial({
+  map: canvasTex(16, 512, (g, w, h) => {
+    const l = g.createLinearGradient(0, 0, 0, h);
+    l.addColorStop(0, 'rgba(0,0,0,0)'); l.addColorStop(.55, 'rgba(70,0,6,.35)');
+    l.addColorStop(.78, 'rgba(210,10,25,.9)'); l.addColorStop(.86, 'rgba(255,70,50,1)'); l.addColorStop(1, 'rgba(30,0,0,1)');
+    g.fillStyle = l; g.fillRect(0, 0, w, h);
+  }), transparent:true, depthWrite:false, fog:false }));
+horizon.position.set(0, 10.5, -40); scene.add(horizon);
 
-    (function loop() {
-      update();
-      requestAnimationFrame(loop);
-    })();
-    video.addEventListener("timeupdate", update);
+const city = new THREE.Group(); scene.add(city);
+const cityMat = new THREE.MeshBasicMaterial({ color:0x040000, fog:false });
+const winMat = add(0xff3020, 0.8, { fog:false });
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+for (let i = 0; i < 90; i++) {
+  const x = -45 + i + rnd() * 0.8, w = 0.6 + rnd() * 1.6, h = 1.5 + Math.pow(rnd(), 1.7) * 11 * (1 - Math.abs(x) / 70);
+  const z = -32 - rnd() * 6;
+  const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 1), cityMat);
+  b.position.set(x, -1.75 + h / 2, z);
+  if (rnd() < 0.4) b.rotation.z = (rnd() - 0.5) * 0.35;           // leaning, broken towers
+  city.add(b);
+  if (rnd() < 0.5) {                                              // embers / fires in windows
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(0.08, 0.08), winMat);
+    f.position.set(x + (rnd() - 0.5) * w * 0.7, -1.75 + rnd() * h * 0.9, z + 0.51);
+    city.add(f);
+  }
+}
 
-    // If something pauses it, start it again.
-    video.addEventListener("pause", function () {
-      if (!video.ended && !finished) setTimeout(playNow, 100);
-    });
-    document.addEventListener("visibilitychange", function () {
-      if (!document.hidden && !finished) playNow();
-    });
+/* ---------- floor grid ---------- */
+const grid = new THREE.GridHelper(80, 120, 0x8a000e, 0x2b0005);
+grid.position.y = -1.75; grid.material.transparent = true; grid.material.opacity = 0.55; scene.add(grid);
+const floorGlow = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshBasicMaterial({
+  map:glowTex, transparent:true, opacity:.55, blending:THREE.AdditiveBlending, depthWrite:false }));
+floorGlow.rotation.x = -Math.PI / 2; floorGlow.position.y = -1.74; scene.add(floorGlow);
 
-    video.addEventListener("ended", function () {
-      finished = true;
-      window.close();
-      setTimeout(function () {
-        window.location.replace("about:blank");
-      }, 500);
-    });
+/* ---------- holo pedestal ---------- */
+const pedestal = new THREE.Group(); pedestal.position.y = -1.72; scene.add(pedestal);
+function flatRing(r1, r2, op, start = 0, len = Math.PI * 2, seg = 160) {
+  const m = new THREE.Mesh(new THREE.RingGeometry(r1, r2, seg, 1, start, len), add(0xff1a2c, op));
+  m.rotation.x = -Math.PI / 2; return m;
+}
+const ringA = flatRing(1.30, 1.34, .9); pedestal.add(ringA);
+const ringB = new THREE.Group(); pedestal.add(ringB);
+for (let i = 0; i < 6; i++) ringB.add(flatRing(1.46, 1.52, .75, i * Math.PI / 3, Math.PI / 4.2));
+const ringC = new THREE.Group(); pedestal.add(ringC);
+for (let i = 0; i < 48; i++) ringC.add(flatRing(1.62, 1.70, .5, i * Math.PI / 24, Math.PI / 80, 4));
+const ringD = flatRing(0.9, 1.0, .25); pedestal.add(ringD);
+const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.32, 1.32, 3.6, 64, 1, true), new THREE.MeshBasicMaterial({
+  map: canvasTex(4, 256, (g, w, h) => { const l = g.createLinearGradient(0, 0, 0, h);
+    l.addColorStop(0, 'rgba(255,20,40,0)'); l.addColorStop(1, 'rgba(255,20,40,.22)'); g.fillStyle = l; g.fillRect(0, 0, w, h); }),
+  transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide }));
+beam.position.y = 1.8; pedestal.add(beam);
+const shock = flatRing(0.98, 1.0, 0); pedestal.add(shock);       // click shockwave
 
-    video.addEventListener("error", function () {
-      message.textContent = "Video not found: VIDEO/PREVIEW.mp4";
-      message.style.display = "block";
-    });
+/* ---------- embers ---------- */
+const EMB = 600, ePos = new Float32Array(EMB * 3), eVel = new Float32Array(EMB);
+for (let i = 0; i < EMB; i++) {
+  ePos[i*3] = (Math.random() - .5) * 22; ePos[i*3+1] = -1.8 + Math.random() * 8; ePos[i*3+2] = -14 + Math.random() * 16;
+  eVel[i] = .15 + Math.random() * .45;
+}
+const eGeo = new THREE.BufferGeometry(); eGeo.setAttribute('position', new THREE.BufferAttribute(ePos, 3));
+const embers = new THREE.Points(eGeo, new THREE.PointsMaterial({ map:glowTex, size:.09, color:0xff5533,
+  transparent:true, depthWrite:false, blending:THREE.AdditiveBlending }));
+scene.add(embers);
 
-    setUpBoost();
-    playNow();
-  </script>
+/* ---------- the Xbox 360 case ---------- */
+const W = 1.36, H = 1.9, D = 0.15;                 // real case ratio ~ 135 x 191 x 14 mm
+const pivot = new THREE.Group(); scene.add(pivot);
+const caseGroup = new THREE.Group(); pivot.add(caseGroup);
+const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map:glowTex, color:0xff2030, transparent:true, opacity:.55,
+  blending:THREE.AdditiveBlending, depthWrite:false }));
+halo.scale.set(4.6, 5.4, 1); halo.position.z = -0.6; pivot.add(halo);
+const hitTargets = [];
 
+const coverTex = new THREE.TextureLoader().load(COVER_URL, () => stage.classList.add('on'), undefined, () => stage.classList.add('on'));
+coverTex.colorSpace = THREE.SRGBColorSpace;
+coverTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+setTimeout(() => stage.classList.add('on'), 2500);
+
+const greenPlastic = new THREE.MeshPhysicalMaterial({ color:0x2ad14b, transparent:true, opacity:.3, roughness:.07,
+  metalness:0, clearcoat:1, clearcoatRoughness:.04, envMapIntensity:1.4, depthWrite:false, side:THREE.DoubleSide });
+const edgeMat = new THREE.LineBasicMaterial({ color:0x7dff95, transparent:true, opacity:.45 });
+
+function roundedRect(w, h, r) {
+  const s = new THREE.Shape(), x = -w/2, y = -h/2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+  s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s;
+}
+
+function buildCase() {
+  // shell
+  const g = new THREE.ExtrudeGeometry(roundedRect(W - .02, H - .02, .045), {
+    depth:D - .02, bevelEnabled:true, bevelThickness:.01, bevelSize:.01, bevelSegments:3, curveSegments:8 });
+  g.translate(0, 0, -(D - .02) / 2);
+  const shell = new THREE.Mesh(g, greenPlastic); shell.renderOrder = 1; caseGroup.add(shell); hitTargets.push(shell);
+  caseGroup.add(new THREE.LineSegments(new THREE.EdgesGeometry(g, 35), edgeMat));
+
+  // spine (hinge side) – a bit denser green
+  const spine = new THREE.Mesh(new THREE.BoxGeometry(.035, H - .04, D - .01),
+    new THREE.MeshPhysicalMaterial({ color:0x1fa83a, transparent:true, opacity:.6, roughness:.2, clearcoat:1, depthWrite:false }));
+  spine.position.x = -W/2 + .03; spine.renderOrder = 2; caseGroup.add(spine);
+
+  // disc + hub inside (seen through the green back)
+  const disc = new THREE.Mesh(new THREE.RingGeometry(.075, .58, 128), new THREE.MeshPhysicalMaterial({
+    color:0xd9dbe3, metalness:1, roughness:.12, iridescence:1, iridescenceIOR:1.7,
+    iridescenceThicknessRange:[200, 900], side:THREE.DoubleSide }));
+  disc.position.set(.06, 0, -.02); caseGroup.add(disc);
+  const label = new THREE.Mesh(new THREE.RingGeometry(.075, .58, 128), new THREE.MeshStandardMaterial({ color:0x111111, roughness:.6 }));
+  label.position.set(.06, 0, -.015); label.rotation.y = Math.PI; caseGroup.add(label);
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, .05, 32),
+    new THREE.MeshPhysicalMaterial({ color:0x1fbf44, transparent:true, opacity:.75, roughness:.15, clearcoat:1 }));
+  hub.rotation.x = Math.PI / 2; hub.position.set(.06, 0, -.035); caseGroup.add(hub);
+
+  // front cover art + clear sleeve gloss
+  const cover = new THREE.Mesh(new THREE.PlaneGeometry(W - .05, (W - .05) * 870 / 610 > H - .05 ? H - .05 : (W - .05) * 870 / 610),
+    new THREE.MeshStandardMaterial({ map:coverTex, roughness:.42, metalness:0, envMapIntensity:.6 }));
+  cover.position.z = D / 2 + .002; cover.renderOrder = 3; caseGroup.add(cover); hitTargets.push(cover);
+  const sleeve = new THREE.Mesh(new THREE.PlaneGeometry(W - .03, H - .03), new THREE.MeshPhysicalMaterial({
+    color:0xffffff, transparent:true, opacity:.07, roughness:.02, clearcoat:1, envMapIntensity:2.2, depthWrite:false }));
+  sleeve.position.z = D / 2 + .006; sleeve.renderOrder = 4; caseGroup.add(sleeve);
+}
+buildCase();
+
+// Optional: if you drop your own FBX at FBX_URL it replaces the built-in case.
+new FBXLoader().load(FBX_URL, (obj) => {
+  const box = new THREE.Box3().setFromObject(obj), size = box.getSize(new THREE.Vector3());
+  obj.scale.multiplyScalar(H / Math.max(size.x, size.y, size.z));
+  box.setFromObject(obj); obj.position.sub(box.getCenter(new THREE.Vector3()));
+  caseGroup.clear(); hitTargets.length = 0; caseGroup.add(obj);
+  obj.traverse(o => { if (o.isMesh) hitTargets.push(o); });
+}, undefined, () => {});
+
+/* ---------- rotate by dragging, click to download ---------- */
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(-9, -9);
+let dragging = false, lastX = 0, lastY = 0, moved = 0;
+let rotY = -0.45, rotX = 0.05, velY = 0, velX = 0, idle = 0, hover = 0, hovered = false, pulse = 0, shockT = -1;
+
+function setMouse(e) { mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); }
+function hitCase() { ray.setFromCamera(mouse, camera); return ray.intersectObjects(hitTargets, false).length > 0; }
+
+canvas.addEventListener('pointerdown', e => {
+  dragging = true; moved = 0; lastX = e.clientX; lastY = e.clientY; velX = velY = 0;
+  canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing';
+});
+canvas.addEventListener('pointermove', e => {
+  setMouse(e);
+  if (!dragging) return;
+  const dx = e.clientX - lastX, dy = e.clientY - lastY; lastX = e.clientX; lastY = e.clientY;
+  moved += Math.abs(dx) + Math.abs(dy);
+  velY = dx * .009; velX = dy * .006; rotY += velY; rotX = Math.max(-.6, Math.min(.6, rotX + velX)); idle = 0;
+});
+canvas.addEventListener('pointerup', e => {
+  dragging = false; setMouse(e);
+  if (moved < 6 && hitCase()) download();
+});
+canvas.addEventListener('pointerleave', () => { if (!dragging) mouse.set(-9, -9); });
+
+function download() {
+  pulse = 1; shockT = 0;
+  const f = document.getElementById('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+  const a = document.createElement('a'); a.href = DOWNLOAD_URL; a.download = DOWNLOAD_NAME;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---------- loop ---------- */
+const clock = new THREE.Clock();
+function tick() {
+  const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
+
+  if (!dragging) {
+    rotY += velY; velY *= .94; rotX += velX; velX *= .88;
+    idle += dt;
+    if (idle > 2.2) { rotY += dt * .38 * Math.min(1, idle - 2.2); rotX += (0.05 - rotX) * dt * .8; }
+    hovered = hitCase();
+    canvas.style.cursor = hovered ? 'pointer' : 'grab';
+  }
+  hover += ((hovered && !dragging ? 1 : 0) - hover) * Math.min(1, dt * 8);
+  pulse = Math.max(0, pulse - dt * 1.6);
+
+  caseGroup.rotation.set(rotX, rotY, 0);
+  pivot.position.y = Math.sin(t * 1.1) * .06 + .05;
+  const s = 1 + hover * .035 + Math.sin(pulse * Math.PI) * .06; caseGroup.scale.setScalar(s);
+
+  edgeMat.opacity = .4 + hover * .5 + pulse * .5;
+  halo.material.opacity = .45 + hover * .25 + pulse * .6 + Math.sin(t * 2) * .05;
+  ringB.rotation.y = t * .35; ringC.rotation.y = -t * .12; ringD.rotation.y = t * .6;
+  ringA.material.opacity = .7 + hover * .3;
+  beam.material.opacity = .6 + hover * .4 + pulse;
+  under.intensity = 14 + hover * 10 + pulse * 40;
+  rimL.intensity = 40 + Math.sin(t * 1.7) * 8; rimR.intensity = 40 + Math.cos(t * 1.3) * 8;
+
+  if (shockT >= 0) {
+    shockT += dt; const k = shockT / 1.1;
+    shock.scale.setScalar(1 + k * 6); shock.material.opacity = Math.max(0, .9 * (1 - k));
+    if (k >= 1) shockT = -1;
+  }
+
+  for (let i = 0; i < EMB; i++) {
+    ePos[i*3+1] += eVel[i] * dt; ePos[i*3] += Math.sin(t * .7 + i) * dt * .08;
+    if (ePos[i*3+1] > 6.5) ePos[i*3+1] = -1.8;
+  }
+  eGeo.attributes.position.needsUpdate = true;
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(tick);
+}
+tick();
+
+addEventListener('resize', () => {
+  renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); frameCamera();
+});
+</script>
 </body>
 </html>
