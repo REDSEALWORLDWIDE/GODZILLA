@@ -46,19 +46,19 @@
     animation:drop 1.2s cubic-bezier(.2,.9,.2,1) both; }
   @keyframes drop { from { opacity:0; transform:translateY(-30px); letter-spacing:.5em; } to { opacity:1; transform:none; } }
 
-  .bar { display:flex; align-items:center; gap:14px; font-size:clamp(9px, 1.1vw, 12px); letter-spacing:.42em;
+  .bar { display:flex; align-items:center; gap:14px; font-size:clamp(7px, .7vw, 9px); letter-spacing:.42em;
     color:var(--hot); text-shadow:0 0 8px rgba(255,30,50,.9); }
-  .bar .seg { width:clamp(40px, 9vw, 130px); height:2px; background:linear-gradient(90deg, transparent, var(--red)); position:relative; }
+  .bar .seg { width:clamp(24px, 5vw, 70px); height:2px; background:linear-gradient(90deg, transparent, var(--red)); position:relative; }
   .bar .seg.r { background:linear-gradient(270deg, transparent, var(--red)); }
   .bar .dot { width:7px; height:7px; background:var(--hot); transform:rotate(45deg); box-shadow:0 0 10px var(--hot);
     animation:blink 1.4s steps(2) infinite; }
   @keyframes blink { 50% { opacity:.2; } }
 
   h1 { position:relative; margin:.12em 0 0; font-weight:900; font-style:italic;
-    font-size:clamp(52px, 10vw, 138px); line-height:.95; letter-spacing:.08em; padding:0 .1em;
+    font-size:clamp(20px, 2.8vw, 36px); line-height:.95; letter-spacing:.08em; padding:0 .1em;
     color:transparent; background:linear-gradient(180deg, #ff6a6a 0%, #ff1a2b 38%, #c2000f 62%, #6d0007 100%);
     -webkit-background-clip:text; background-clip:text;
-    filter:drop-shadow(0 0 18px rgba(255,10,30,.55)) drop-shadow(0 6px 0 #000); transform:skewX(-6deg); }
+    filter:drop-shadow(0 0 18px rgba(255,10,30,.55)) drop-shadow(0 3px 0 #000); transform:skewX(-6deg); }
   h1::before, h1::after { content:attr(data-text); position:absolute; inset:0; padding:0 .1em;
     -webkit-background-clip:text; background-clip:text; color:transparent; opacity:0; }
   h1::before { background:linear-gradient(#ff2b3c,#ff2b3c); -webkit-background-clip:text; background-clip:text;
@@ -74,9 +74,9 @@
     95% { opacity:.25; transform:translate(-5px,1px); clip-path:inset(5% 0 75% 0); } }
 
   .sub { display:flex; align-items:center; gap:16px; margin-top:.35em; }
-  .sub .line { width:clamp(50px, 14vw, 210px); height:1px; background:linear-gradient(90deg, transparent, rgba(255,40,60,.9)); }
+  .sub .line { width:clamp(30px, 7vw, 110px); height:1px; background:linear-gradient(90deg, transparent, rgba(255,40,60,.9)); }
   .sub .line.r { background:linear-gradient(270deg, transparent, rgba(255,40,60,.9)); }
-  .jp { font-family:'Noto Sans JP', sans-serif; font-weight:900; font-size:clamp(16px, 2.2vw, 28px); letter-spacing:.3em;
+  .jp { font-family:'Noto Sans JP', sans-serif; font-weight:900; font-size:clamp(8px, .85vw, 11px); letter-spacing:.3em;
     color:#fff; text-shadow:0 0 10px rgba(255,30,50,.9), 0 0 24px rgba(255,0,20,.6); padding-left:.3em; }
 </style>
 </head>
@@ -89,7 +89,7 @@
   <div class="fx" id="flash"></div>
   <div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
 
-  <a id="discord" href="https://discord.gg/br8YemqVMw" target="_blank" rel="noopener">JOIN <span>DISCORD.GG/BR8YEMQVMW</span></a>
+  <a id="discord" href="https://discord.gg/br8YemqVMw" target="_blank" rel="noopener">JOIN <span>discord.gg/br8YemqVMw</span></a>
   <style>
     #discord { position:fixed; left:50%; bottom:clamp(16px,3.5vh,34px); transform:translateX(-50%); z-index:5;
       font-size:clamp(10px,1.1vw,13px); letter-spacing:.32em; color:rgba(255,255,255,.7); text-decoration:none;
