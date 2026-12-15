@@ -129,8 +129,8 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 
 /* ================= SETTINGS ================= */
-const DOWNLOAD_URL  = 'Downloads/GODZILLA.zip';   // the file that downloads when the case is clicked
-const DOWNLOAD_NAME = 'GODZILLA.zip';
+const DOWNLOAD_LINK = 'https://drive.google.com/file/d/144w00ZIIvMgVcbDRr_NCFIZDKLgvVPRR/view?usp=sharing';  // clicking the case opens this link
+const OPEN_IN_NEW_TAB = true;                     // false = open it in the same tab
 const COVER_URL     = 'cover.png';                // front cover art
 const FBX_URL       = 'models/xbox360_case.fbx';  // optional: your own .fbx case (uses the built-in case if missing)
 /* ============================================ */
@@ -344,7 +344,8 @@ canvas.addEventListener('pointerleave', () => { if (!dragging) mouse.set(-9, -9)
 function download() {
   pulse = 1; shockT = 0;
   const f = document.getElementById('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
-  const a = document.createElement('a'); a.href = DOWNLOAD_URL; a.download = DOWNLOAD_NAME;
+  const a = document.createElement('a'); a.href = DOWNLOAD_LINK;
+  if (OPEN_IN_NEW_TAB) { a.target = '_blank'; a.rel = 'noopener'; }
   document.body.appendChild(a); a.click(); a.remove();
 }
 
