@@ -1,7 +1,7 @@
-#topnav{display:flex;gap:10px;margin-top:14px;pointer-events:auto;align-items:center;flex-wrap:wrap;justify-content:center}
-#topnav a,#topnav button{font-family:'Orbitron','Noto Sans JP',sans-serif;font-weight:700;font-size:clamp(9px,.85vw,11px);letter-spacing:.3em;
-  color:rgba(255,255,255,.7);text-decoration:none;padding:7px 14px 7px 17px;border:1px solid rgba(227,6,27,.55);background:rgba(20,0,2,.55);
+#topnav{display:flex;gap:6px;margin-top:7px;pointer-events:auto;align-items:center;flex-wrap:wrap;justify-content:center}
+#topnav a,#topnav button{font-family:'Orbitron','Noto Sans JP',sans-serif;font-weight:700;font-size:clamp(7px,.6vw,9px);letter-spacing:.3em;
+  color:rgba(255,255,255,.7);text-decoration:none;padding:4px 10px 4px 12px;border:1px solid rgba(227,6,27,.55);background:rgba(20,0,2,.55);
   text-shadow:0 0 8px rgba(255,30,50,.6);cursor:pointer;transition:all .25s;white-space:nowrap}
 #topnav a:hover,#topnav button:hover{color:#fff;border-color:#ff2b3c;box-shadow:0 0 16px rgba(255,20,40,.55)}
 #topnav a.on{color:#fff;background:rgba(227,6,27,.35);border-color:#ff2b3c;box-shadow:0 0 12px rgba(255,20,40,.4)}
-#topnav button{margin-left:10px;border-style:dashed}
+#topnav button{margin-left:6px;border-style:dashed}
