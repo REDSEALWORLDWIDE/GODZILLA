@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GODZILLA // Download</title>
+<title data-en="GODZILLA // Download" data-ja="ゴジラ // ダウンロード">GODZILLA // Download</title>
 <meta name="description" content="discord.gg/br8YemqVMw">
 <meta name="theme-color" content="#e3061b">
 <!-- Embed card (Discord, Twitter/X, iMessage...). -->
@@ -22,7 +22,8 @@
 <link rel="icon" href="cover.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Noto+Sans+JP:wght@900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="nav.css">
 <style>
   :root { --red:#e3061b; --hot:#ff2b3c; --dim:#5a0008; }
   * { box-sizing:border-box; }
@@ -102,7 +103,7 @@
   <div class="fx" id="flash"></div>
   <div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
 
-  <a id="discord" href="https://discord.gg/br8YemqVMw" target="_blank" rel="noopener">JOIN <span>discord.gg/br8YemqVMw</span></a>
+  <a id="discord" href="https://discord.gg/br8YemqVMw" target="_blank" rel="noopener"><b data-en="JOIN" data-ja="参加" style="font-weight:inherit">JOIN</b> <span>discord.gg/br8YemqVMw</span></a>
   <style>
     #discord { position:fixed; left:50%; bottom:clamp(16px,3.5vh,34px); transform:translateX(-50%); z-index:5;
       font-size:clamp(10px,1.1vw,13px); letter-spacing:.32em; color:rgba(255,255,255,.7); text-decoration:none;
@@ -115,8 +116,14 @@
     <div class="bar"><span class="seg"></span><span class="dot"></span><span>XBOX 360</span><span class="dot"></span><span class="seg r"></span></div>
     <h1 data-text="GODZILLA">GODZILLA</h1>
     <div class="sub"><span class="line"></span><span class="jp">ゴジラ</span><span class="line r"></span></div>
+    <nav id="topnav">
+      <a href="./" class="on" data-en="HOME" data-ja="ホーム">HOME</a>
+      <a href="wiki.html" data-en="KAIJU" data-ja="怪獣">KAIJU</a>
+      <button id="langBtn" type="button">日本語</button>
+    </nav>
   </header>
 
+<script src="lang.js"></script>
 <script type="importmap">
 { "imports": {
     "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",

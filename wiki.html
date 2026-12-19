@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="GODZILLA // Kaiju" data-ja="ゴジラ // 怪獣">GODZILLA // Kaiju</title>
+<meta name="theme-color" content="#e3061b">
+<link rel="icon" href="cover.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="nav.css">
+<style>
+:root{--red:#e3061b;--hot:#ff2b3c;--dim:#5a0008}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000;color:#fff;font-family:'Orbitron','Noto Sans JP',sans-serif;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(ellipse at 50% 100%,rgba(130,0,14,.5),transparent 60%) fixed,
+  repeating-linear-gradient(0deg,rgba(255,30,50,.05) 0 1px,transparent 1px 48px) fixed,
+  repeating-linear-gradient(90deg,rgba(255,30,50,.05) 0 1px,transparent 1px 48px) fixed,#000}
+/* ---------- overlays ---------- */
+  .fx { position:fixed; inset:0; pointer-events:none; }
+  #vig  { background:radial-gradient(ellipse at 50% 55%, transparent 45%, rgba(0,0,0,.55) 75%, #000 100%); }
+  #scan { background:repeating-linear-gradient(0deg, rgba(255,255,255,.028) 0 1px, transparent 1px 3px); mix-blend-mode:overlay; }
+  #sweep { background:linear-gradient(180deg, transparent 0%, rgba(255,30,50,.06) 50%, transparent 100%);
+    height:22vh; animation:sweep 7s linear infinite; }
+  @keyframes sweep { from { transform:translateY(-25vh); } to { transform:translateY(125vh); } }
+  #flash { background:radial-gradient(circle at 50% 58%, rgba(255,40,60,.75), rgba(120,0,10,.25) 40%, transparent 70%);
+    opacity:0; }
+  #flash.go { animation:flash .9s ease-out; }
+  @keyframes flash { 0% { opacity:1; } 100% { opacity:0; } }
+
+  /* HUD frame corners */
+  .corner { position:fixed; width:46px; height:46px; border:2px solid var(--red); opacity:.75; pointer-events:none;
+    filter:drop-shadow(0 0 6px rgba(255,20,40,.8)); }
+  .c1 { top:18px; left:18px;  border-right:0; border-bottom:0; }
+  .c2 { top:18px; right:18px; border-left:0;  border-bottom:0; }
+  .c3 { bottom:18px; left:18px;  border-right:0; border-top:0; }
+  .c4 { bottom:18px; right:18px; border-left:0;  border-top:0; }
+
+  /* ---------- title header ---------- */
+  header { position:fixed; top:0; left:0; right:0; display:flex; flex-direction:column; align-items:center;
+    padding-top:clamp(18px, 4vh, 44px); pointer-events:none; z-index:5;
+    animation:drop 1.2s cubic-bezier(.2,.9,.2,1) both; }
+  @keyframes drop { from { opacity:0; transform:translateY(-30px); letter-spacing:.5em; } to { opacity:1; transform:none; } }
+
+  .bar { display:flex; align-items:center; gap:14px; font-size:clamp(7px, .7vw, 9px); letter-spacing:.42em;
+    color:var(--hot); text-shadow:0 0 8px rgba(255,30,50,.9); }
+  .bar .seg { width:clamp(24px, 5vw, 70px); height:2px; background:linear-gradient(90deg, transparent, var(--red)); position:relative; }
+  .bar .seg.r { background:linear-gradient(270deg, transparent, var(--red)); }
+  .bar .dot { width:7px; height:7px; background:var(--hot); transform:rotate(45deg); box-shadow:0 0 10px var(--hot);
+    animation:blink 1.4s steps(2) infinite; }
+  @keyframes blink { 50% { opacity:.2; } }
+
+  h1 { position:relative; margin:.12em 0 0; font-weight:900; font-style:italic;
+    font-size:clamp(20px, 2.8vw, 36px); line-height:.95; letter-spacing:.08em; padding:0 .1em;
+    color:transparent; background:linear-gradient(180deg, #ff6a6a 0%, #ff1a2b 38%, #c2000f 62%, #6d0007 100%);
+    -webkit-background-clip:text; background-clip:text;
+    filter:drop-shadow(0 0 18px rgba(255,10,30,.55)) drop-shadow(0 3px 0 #000); transform:skewX(-6deg); }
+  h1::before, h1::after { content:attr(data-text); position:absolute; inset:0; padding:0 .1em;
+    -webkit-background-clip:text; background-clip:text; color:transparent; opacity:0; }
+  h1::before { background:linear-gradient(#ff2b3c,#ff2b3c); -webkit-background-clip:text; background-clip:text;
+    animation:glitchA 5.5s infinite; }
+  h1::after  { background:linear-gradient(#ffffff,#ffb0b0); -webkit-background-clip:text; background-clip:text;
+    animation:glitchB 5.5s infinite; }
+  @keyframes glitchA { 0%,91%,100% { opacity:0; transform:none; clip-path:inset(0 0 0 0); }
+    92% { opacity:.9; transform:translate(-6px,1px); clip-path:inset(12% 0 60% 0); }
+    94% { opacity:.9; transform:translate(5px,-2px); clip-path:inset(55% 0 20% 0); }
+    96% { opacity:.7; transform:translate(-3px,0);   clip-path:inset(30% 0 40% 0); } }
+  @keyframes glitchB { 0%,92%,100% { opacity:0; transform:none; }
+    93% { opacity:.35; transform:translate(4px,0); clip-path:inset(70% 0 5% 0); }
+    95% { opacity:.25; transform:translate(-5px,1px); clip-path:inset(5% 0 75% 0); } }
+
+  .sub { display:flex; align-items:center; gap:16px; margin-top:.35em; }
+  .sub .line { width:clamp(30px, 7vw, 110px); height:1px; background:linear-gradient(90deg, transparent, rgba(255,40,60,.9)); }
+  .sub .line.r { background:linear-gradient(270deg, transparent, rgba(255,40,60,.9)); }
+  .jp { font-family:'Noto Sans JP', sans-serif; font-weight:900; font-size:clamp(8px, .85vw, 11px); letter-spacing:.3em;
+    color:#fff; text-shadow:0 0 10px rgba(255,30,50,.9), 0 0 24px rgba(255,0,20,.6); padding-left:.3em; }
+
+header{pointer-events:none;padding-bottom:26px;background:linear-gradient(#000 78%,transparent)}
+main{max-width:1250px;margin:0 auto;padding:clamp(190px,26vh,230px) clamp(16px,4vw,60px) 110px}
+.sec{display:flex;align-items:center;gap:16px;margin:46px 0 22px;font-size:clamp(10px,1vw,13px);letter-spacing:.4em;color:var(--hot);text-shadow:0 0 8px rgba(255,30,50,.9);font-weight:700}
+.sec:first-child{margin-top:0}.sec i{flex:1;height:1px;background:linear-gradient(90deg,rgba(255,40,60,.9),transparent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:22px}
+.card{position:relative;display:block;text-align:left;font:inherit;color:inherit;padding:12px 12px 18px;border:1px solid rgba(227,6,27,.55);background:rgba(20,0,2,.6);transition:all .25s;animation:in .6s both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.card::before,.card::after{content:"";position:absolute;width:16px;height:16px;border:2px solid var(--hot);pointer-events:none;filter:drop-shadow(0 0 5px rgba(255,20,40,.9))}
+.card::before{top:-2px;left:-2px;border-right:0;border-bottom:0}.card::after{bottom:-2px;right:-2px;border-left:0;border-top:0}
+.card:hover{border-color:var(--hot);box-shadow:0 0 22px rgba(255,20,40,.45);transform:translateY(-3px)}
+.pic{position:relative;aspect-ratio:1;overflow:hidden;background:radial-gradient(circle,#3a0007,#0a0001);border:1px solid rgba(227,6,27,.3)}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.pic::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);pointer-events:none}
+.no{margin:12px 0 4px;font-size:9px;letter-spacing:.4em;color:var(--hot)}
+h2{margin:0 0 8px;font-size:clamp(14px,1.3vw,17px);font-weight:900;font-style:italic;letter-spacing:.06em;text-shadow:0 0 12px rgba(255,30,50,.7)}
+p{margin:0;font-size:11px;line-height:1.75;letter-spacing:.03em;color:rgba(255,255,255,.78);font-weight:500}
+.hid{cursor:pointer;width:100%}.hid .pic img{filter:blur(20px) brightness(.35) saturate(.6);transform:scale(1.2)}
+.hid h2,.hid p{color:rgba(255,255,255,.3);text-shadow:none}
+.tag{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:900;letter-spacing:.3em;font-size:13px;color:var(--hot);text-shadow:0 0 12px #f02;text-align:center}
+.tag small{font-size:8px;color:#fff;opacity:.7;animation:blink 1.4s steps(2) infinite}
+@keyframes blink{50%{opacity:.15}}
+.lock{border-style:dashed;opacity:.8}.lock .pic img{filter:brightness(0)}.lock .pic{background:radial-gradient(circle,#7a000f,#150002)}
+.lock .tag{align-items:flex-end;justify-content:flex-end;padding:8px;font-size:9px}
+.rv{animation:rv .9s both}
+@keyframes rv{0%{filter:brightness(3) hue-rotate(-20deg);transform:translateX(-8px) skewX(6deg)}25%{transform:translateX(6px)}50%{filter:none;transform:none}}
+</style>
+</head>
+<body>
+<div class="fx" id="vig"></div><div class="fx" id="scan"></div><div class="fx" id="sweep"></div>
+<div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
+<header>
+  <div class="bar"><span class="seg"></span><span class="dot"></span><span>XBOX 360</span><span class="dot"></span><span class="seg r"></span></div>
+  <h1 data-text="GODZILLA">GODZILLA</h1>
+  <div class="sub"><span class="line"></span><span class="jp">ゴジラ</span><span class="line r"></span></div>
+  <nav id="topnav">
+    <a href="./" data-en="HOME" data-ja="ホーム">HOME</a>
+    <a href="wiki.html" class="on" data-en="KAIJU" data-ja="怪獣">KAIJU</a>
+    <button id="langBtn" type="button">日本語</button>
+  </nav>
+</header>
+<main id="main"></main>
+<script src="lang.js"></script>
+<script>
+const HIDE_LOCKED_NAMES=false; // true = show ?????? instead of the name on darkened slots
+// [image file in WIKI/, EN title, JA title, EN desc, JA desc, 0 open / 1 spoiler / 2 locked]
+const K=[
+['GODZILLA.png','GODZILLA','ゴジラ',
+'Standing at 100 meters tall, GODZILLA (Gojira) is here to wreck Tokyo once again, appearing in 2005, 51 years after his debut in Japan. GODZILLA is an unstoppable force of nature, only the likes of a kaiju can hope to defeat.',
+'身長100メートルのゴジラが、日本でのデビューから51年後の2005年、再び東京を破壊しにやって来た。ゴジラは止められない自然の脅威であり、倒せるのは怪獣だけだろう。',0],
+['MFS-3 Kiryu.png','MFS-3 Kiryu','MFS-3 機龍',
+'Kiryu is back! And he is facing a force more powerful than g-force has ever seen, paired with Mechagodzilla 2, he has been upgraded to deal with this issue, harnessing the power of Mega G-cells, he now has the ability to fight on par with the new threat at hand. Let\'s hope team 2 is also compatible.',
+'機龍が帰ってきた！Gフォースがかつて見たことのない強大な脅威に立ち向かう。メカゴジラ2と組み、機龍はこの事態に対応すべく強化された。メガGセルの力を引き出し、迫り来る新たな脅威と互角に戦える。チーム2も適合してくれることを祈ろう。',0],
+['Mechagodzilla 2 - Super Mechagodzilla.png','Mechagodzilla 2 / Super Mechagodzilla','メカゴジラ2 / スーパーメカゴジラ',
+'A rival to Kiryu and Akane\'s assistance, G-force is now stumped to find out Kiryu and even GODZILLA have to partner up to take on Earths deadliest threat. Mechagodzilla 2 was made to be even bigger and badder, superior to Kiryu, and a worthy rival to GODZILLA. Which side are you on?',
+'機龍と茜の支援に対抗する存在。Gフォースは、機龍とゴジラでさえ手を組まなければ地球最大の脅威に立ち向かえないと知り、途方に暮れる。メカゴジラ2はさらに巨大で凶悪に造られ、機龍を凌ぎ、ゴジラに匹敵する好敵手だ。あなたはどちらの味方？',1],
+['Mothra Leo.png','Mothra Leo','モスラ・レオ',
+'Mothra is here! The queen of the monsters will guide you through the ropes of fighting kaiju and fending for yourself. She is one not to be truffled with, and a great ally to our King of the Monster. More powerful than ever, she is brought to bring only balance to our planet.',
+'モスラ登場！怪獣の女王が、怪獣との戦い方と身の守り方を導いてくれる。彼女を侮ってはならず、我らが怪獣王の頼もしい味方でもある。かつてないほど強大になり、この星に均衡だけをもたらすために現れた。',1],
+['Anguirus.png','Anguirus','アンギラス',
+'GODZILLA\'s first frenemy. Such good times indeed, but one that should never be underestimated.',
+'ゴジラ最初の「フレネミー」。実に楽しい日々だったが、決して侮ってはならない相手。',1],
+['Battra.png','Battra','バトラ',
+'Growing and evolving to counter Mothra\'s species, Battra is now the strongest kaiju on Venus, here to bring only destruction and chaos to earth, combined with the mighty team of mech and kaiju, only one can stand...',
+'モスラの種に対抗して成長・進化し、今や金星最強の怪獣となったバトラ。地球に破壊と混沌だけをもたらすために現れた。メカと怪獣の強力なチームを組んでも、立っていられるのはただ一体…',1],
+['Megaguirus.png','Megaguirus','メガギラス',
+'Spawning from [REDACTED], this mutant bug takes pleasure in her kills, eating and munching on ANYTHING it lays its mighty claws against. At this point the mechs have split up, and it\'s only you versus BUG now...',
+'[REDACTED]から生まれたこの突然変異の虫は、獲物を仕留めることを楽しみ、強大な爪が触れるものなら何でも食らい尽くす。この時点でメカたちは別行動となり、あなたは虫との一騎打ちだ…',1],
+['Orga.png','Orga','オルガ',
+'A loyal member of the [REDACTED] group on Venus, Orga is here to sample any kaiju DNA it can. Only GODZILLA is sufficient enough for such a hungry creature!',
+'金星の[REDACTED]グループの忠実な一員、オルガは、あらゆる怪獣のDNAを採取するために現れた。この飢えた怪物を満たせるのはゴジラだけだ！',1],
+['Gigan.png','Gigan','ガイガン',
+'The prince of the mighty golden dragon, and close ally to the kaiju terminator; this chicken is not to be messed with! Let\'s hope he doesn\'t turn coward.',
+'偉大なる黄金の龍の王子にして、怪獣ターミネーターの親しい盟友。このニワトリに手を出すな！臆病風に吹かれないことを祈ろう。',1],
+['Muto Prime.png','Muto Prime','ムート・プライム',
+'The queen of all insects, this parasite is the largest, most powerful organism in the planet\'s history. And the strongest kaiju you have fought thus far. She is notorious for killing GODZILLA species like yourself, and you are her next victim.',
+'全ての昆虫の女王。この寄生生物は、この星の歴史上で最大にして最強の生命体であり、これまで戦った中で最も強い怪獣だ。あなたのようなゴジラ種を殺すことで悪名高く、次の犠牲者はあなただ。',1],
+['Biollante.png','Biollante','ビオランテ',
+'That\'s not a tree, it\'s not a plant. It\'s alive. The mechs are back, but GODZILLA is weak at their stage. Only some sort of amplifier can get you out of this pickle.',
+'あれは木ではない、植物でもない。生きている。メカたちは戻ってきたが、この段階のゴジラは弱っている。この窮地から救えるのは、何らかの増幅装置だけだ。',1],
+['Monster X.png','Monster X','モンスターX',
+'Termination Day is here, Gigan and Monster X have developed a plan to put an end to this dream team. After dismantling the mechs, only YOU have the power to take down this unusual duo.',
+'ターミネーションデイが来た。ガイガンとモンスターXは、このドリームチームを終わらせる計画を立てた。メカたちを解体された今、この異様な二体を倒せるのはあなただけだ。',1],
+['King Ghidorah.png','King Ghidorah','キングギドラ',
+'After laying waste to Venus and dismantling Battra, causing them to retreat. King Ghidorah (also known as Monster Zero) is the strongest alien lifeform our Galaxy has ever witnessed.',
+'金星を荒廃させ、バトラを解体して撤退に追い込んだ後。キングギドラ(別名モンスターゼロ)は、我々の銀河がかつて目撃した中で最強の宇宙生命体だ。',1],
+['Spacegodzilla.png','Spacegodzilla','スペースゴジラ','The mastermind.','黒幕。',1],
+['Destroyah.png','Destroyah','デストロイア','GODZILLA\'s demise.','ゴジラの最期。',1],
+['Skar King.png','Skar King','スカーキング','??????','??????',2],
+['Shin Godzilla.png','Shin Godzilla','シン・ゴジラ','??????','??????',2]];
+const S={en:{r:'PLAYABLE KAIJU',s:'CLASSIFIED // SPOILERS AHEAD',l:'LOCKED',c:'CLASSIFIED',k:'CLICK TO REVEAL'},
+ ja:{r:'プレイアブル怪獣',s:'機密 // ネタバレ注意',l:'ロック中',c:'機密',k:'クリックで公開'}};
+const rev=new Set(),main=document.getElementById('main');
+function build(k,i){
+  const ja=SiteLang.get()=='ja',t=S[ja?'ja':'en'],m=k[5],hid=m==1&&!rev.has(i);
+  const el=document.createElement(hid?'button':'article');
+  el.className='card'+(hid?' hid':'')+(m==2?' lock':'');el.style.animationDelay=(i%6)*60+'ms';
+  const name=hid?'██████████':(m==2&&HIDE_LOCKED_NAMES?'??????':k[ja?2:1]);
+  el.innerHTML=`<div class="pic"><img src="WIKI/${encodeURIComponent(k[0])}" alt="" onerror="this.style.display='none'">`+
+   (hid?`<div class="tag">${t.c}<small>${t.k}</small></div>`:m==2?`<div class="tag">${t.l}</div>`:'')+
+   `</div><div class="no">No.${String(i+1).padStart(2,'0')}</div><h2>${name}</h2><p>${hid?'████ ███████ ████ ██████ ███ ████':k[ja?4:3]}</p>`;
+  if(hid)el.onclick=()=>{rev.add(i);const n=build(k,i);n.classList.add('rv');n.style.animation='';el.replaceWith(n)};
+  return el;
+}
+function draw(){
+  const t=S[SiteLang.get()];main.innerHTML='';
+  [[t.r,0,2],[t.s,2,15],[t.l,15,17]].forEach(([h,a,b])=>{
+    const s=document.createElement('div');s.className='sec';s.innerHTML=`<span>${h}</span><i></i>`;main.appendChild(s);
+    const g=document.createElement('div');g.className='grid';K.slice(a,b).forEach((k,j)=>g.appendChild(build(k,a+j)));main.appendChild(g);});
+}
+SiteLang.on(draw);
+</script>
+</body>
+</html>
