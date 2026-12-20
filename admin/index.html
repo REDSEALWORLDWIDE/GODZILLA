@@ -38,7 +38,7 @@
 
 <script src="../mods-config.js"></script>
 <script>
-const API=String(window.MODS_API||'').replace(/\/+$/,'');
+const API=String(window.MODS_API||'https://godzilla-mods.xbox360godzilla.workers.dev').replace(/\/+$/,'');
 const $=id=>document.getElementById(id);
 const KEY='gz_adm';
 let token=null;try{token=sessionStorage.getItem(KEY)}catch(e){}
