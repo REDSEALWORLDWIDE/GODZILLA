@@ -14,7 +14,7 @@ MAX_IMAGE_MB = "5"
 [[d1_databases]]
 binding = "DB"
 database_name = "godzilla-mods"
-database_id = "PASTE-YOUR-D1-DATABASE-ID-HERE"
+database_id = "13b684d1-7ce5-46d3-bf2b-aad5a429f4f9"
 
 [[r2_buckets]]
 binding = "FILES"
