@@ -1,0 +1,21 @@
+name = "godzilla-mods"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+
+[vars]
+# Which site(s) may call this API (comma separated). Add http://localhost:8000 while testing locally.
+ALLOWED_ORIGIN = "https://xbox360godzilla.com,https://www.xbox360godzilla.com"
+MAX_FILE_MB  = "40"   # Workers buffer uploads in 128 MB of memory, so keep this at or below ~50
+MAX_IMAGE_MB = "5"
+
+# NOTE: ADMIN_USER, ADMIN_PASS and SESSION_SECRET are NOT here on purpose (this repo is public).
+# Set them with `npx wrangler secret put ...` — see MODS-SETUP.md.
+
+[[d1_databases]]
+binding = "DB"
+database_name = "godzilla-mods"
+database_id = "PASTE-YOUR-D1-DATABASE-ID-HERE"
+
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "godzilla-mods-files"

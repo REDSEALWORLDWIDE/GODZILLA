@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+<meta name="referrer" content="no-referrer">
+<title>GODZILLA // Restricted</title>
+<meta name="theme-color" content="#e3061b">
+<link rel="icon" href="../cover.png">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../mods.css">
+</head>
+<body>
+<div class="fx" id="vig"></div><div class="fx" id="scan"></div><div class="fx" id="sweep"></div>
+<div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
+<header>
+  <div class="bar"><span class="seg"></span><span class="dot"></span><span>RESTRICTED</span><span class="dot"></span><span class="seg r"></span></div>
+  <h1 data-text="GODZILLA">GODZILLA</h1>
+  <div class="sub"><span class="line"></span><span class="jp">管理</span><span class="line r"></span></div>
+</header>
+
+<main>
+  <form id="login" class="panel login" autocomplete="off">
+    <div class="sec" style="margin:0"><span>ACCESS CONTROL</span><i></i></div>
+    <div class="fld"><label for="u">USERNAME</label><input id="u" name="u" autocomplete="off" spellcheck="false" required></div>
+    <div class="fld"><label for="pw">PASSWORD</label><input id="pw" name="pw" type="password" autocomplete="off" required></div>
+    <div><button class="btn go" type="submit" id="loginBtn">AUTHENTICATE</button></div>
+    <div class="msg" id="loginMsg"></div>
+  </form>
+
+  <section id="app" hidden>
+    <div class="sec"><span>MOD REVIEW</span><i></i></div>
+    <div class="tabs" id="tabs"></div>
+    <div id="view"></div>
+  </section>
+</main>
+
+<script src="../mods-config.js"></script>
+<script>
+const API=String(window.MODS_API||'').replace(/\/+$/,'');
+const $=id=>document.getElementById(id);
+const KEY='gz_adm';
+let token=null;try{token=sessionStorage.getItem(KEY)}catch(e){}
+let mods=[],bans=[],tab='pending';
+
+/* tiny DOM helper — everything is inserted as text, never as HTML */
+function h(tag,attrs,...kids){
+  const e=document.createElement(tag);
+  for(const[k,v]of Object.entries(attrs||{})){if(k==='class')e.className=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v)}
+  kids.flat().forEach(c=>{if(c!=null)e.append(c.nodeType?c:document.createTextNode(String(c)))});
+  return e;
+}
+const fmtSize=b=>b>=1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
+const fmtDate=t=>new Date(t).toLocaleString();
+
+async function api(path,opt={}){
+  opt.headers=Object.assign({},opt.headers,token?{Authorization:'Bearer '+token}:{});
+  if(opt.body&&typeof opt.body!=='string'){opt.body=JSON.stringify(opt.body);opt.headers['Content-Type']='application/json'}
+  const r=await fetch(API+path,opt);
+  if(r.status===401&&path!=='/api/admin/login'){logout();throw new Error('Session expired.')}
+  return r;
+}
+function logout(){token=null;try{sessionStorage.removeItem(KEY)}catch(e){}$('app').hidden=true;$('login').hidden=false;$('pw').value=''}
+
+/* ---------- login ---------- */
+$('login').addEventListener('submit',async e=>{
+  e.preventDefault();const m=$('loginMsg'),b=$('loginBtn');m.className='msg';m.textContent='';
+  if(!API||/YOUR-SUBDOMAIN/.test(API)){m.className='msg err';m.textContent='Server URL not set in mods-config.js';return}
+  b.disabled=true;
+  try{
+    const r=await api('/api/admin/login',{method:'POST',body:{username:$('u').value,password:$('pw').value}});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok){m.className='msg err';m.textContent=(j.error||'Login failed.').toUpperCase();return}
+    token=j.token;try{sessionStorage.setItem(KEY,token)}catch(e){}
+    $('pw').value='';await enter();
+  }catch(err){m.className='msg err';m.textContent='COULD NOT REACH SERVER'}
+  finally{b.disabled=false}
+});
+
+async function enter(){$('login').hidden=true;$('app').hidden=false;await refresh()}
+async function refresh(){
+  try{
+    const [a,b]=await Promise.all([api('/api/admin/mods'),api('/api/admin/bans')]);
+    mods=(await a.json()).mods||[];bans=(await b.json()).bans||[];render();
+  }catch(e){}
+}
+
+/* ---------- actions ---------- */
+async function setStatus(id,status){await api('/api/admin/mods/'+id+'/status',{method:'POST',body:{status}});refresh()}
+async function del(m){if(!confirm('Permanently delete "'+m.title+'" and its files?'))return;await api('/api/admin/mods/'+m.id,{method:'DELETE'});refresh()}
+async function ban(ip,reason){
+  if(reason===undefined){reason=prompt('Ban '+ip+'?\nOptional reason (all of its pending mods will be denied):','');if(reason===null)return}
+  const r=await api('/api/admin/bans',{method:'POST',body:{ip,reason}});
+  if(!r.ok){alert((await r.json().catch(()=>({}))).error||'Failed');return}
+  refresh();
+}
+async function unban(ip){await api('/api/admin/bans/'+encodeURIComponent(ip),{method:'DELETE'});refresh()}
+async function grab(m){           // download the file for review (works even while pending)
+  const r=await api('/api/admin/mods/'+m.id+'/download');if(!r.ok)return alert('Download failed');
+  const u=URL.createObjectURL(await r.blob());const a=h('a',{href:u,download:m.file_name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+}
+
+/* ---------- views ---------- */
+const io=new IntersectionObserver(es=>es.forEach(async en=>{
+  if(!en.isIntersecting)return;io.unobserve(en.target);
+  try{const r=await api('/api/admin/mods/'+en.target.dataset.id+'/image');if(r.ok){const i=h('img',{alt:''});i.src=URL.createObjectURL(await r.blob());en.target.append(i)}}catch(e){}
+}),{rootMargin:'200px'});
+
+function render(){
+  const cnt=s=>mods.filter(m=>m.status===s).length;
+  const tabs=[['pending','PENDING ('+cnt('pending')+')'],['approved','APPROVED ('+cnt('approved')+')'],['denied','DENIED ('+cnt('denied')+')'],['all','ALL ('+mods.length+')'],['bans','BANNED IPS ('+bans.length+')']];
+  const t=$('tabs');t.replaceChildren(...tabs.map(([k,l])=>h('button',{class:'btn'+(tab===k?' on':''),type:'button',onclick:()=>{tab=k;render()}},l)),
+    h('span',{class:'sp'}),h('button',{class:'btn',type:'button',onclick:refresh},'REFRESH'),h('button',{class:'btn warn',type:'button',onclick:logout},'LOG OUT'));
+  $('view').replaceChildren(tab==='bans'?bansView():modsView());
+}
+
+function modsView(){
+  const rows=mods.filter(m=>tab==='all'||m.status===tab);
+  if(!rows.length)return h('div',{class:'empty'},'NOTHING HERE');
+  const bannedSet=new Set(bans.map(b=>b.ip));
+  const tr=rows.map(m=>{
+    const th=h('div',{class:'th','data-id':m.id});io.observe(th);
+    const isBanned=bannedSet.has(m.ip);
+    const acts=h('div',{class:'acts'},
+      h('button',{class:'btn sm',type:'button',onclick:()=>grab(m)},'FILE'),
+      m.status!=='approved'?h('button',{class:'btn sm go',type:'button',onclick:()=>setStatus(m.id,'approved')},'APPROVE'):null,
+      m.status!=='denied'?h('button',{class:'btn sm warn',type:'button',onclick:()=>setStatus(m.id,'denied')},'DENY'):null,
+      isBanned?h('button',{class:'btn sm',type:'button',onclick:()=>unban(m.ip)},'UNBAN IP'):h('button',{class:'btn sm warn',type:'button',onclick:()=>ban(m.ip)},'BAN IP'),
+      h('button',{class:'btn sm warn',type:'button',onclick:()=>del(m)},'DELETE'));
+    return h('tr',{},
+      h('td',{},th),
+      h('td',{},h('div',{class:'t'},m.title),h('div',{class:'d'},m.description),h('div',{class:'meta'},m.file_name+'  //  '+fmtSize(m.file_size)+'  //  '+m.downloads+' DL')),
+      h('td',{},m.creator),
+      h('td',{},h('div',{class:'ip'},m.ip),isBanned?h('span',{class:'tag2 ban'},'BANNED'):null),
+      h('td',{},h('span',{class:'tag2 '+(m.status==='approved'?'ok':m.status==='denied'?'no':'')},m.status.toUpperCase()),h('div',{class:'meta'},fmtDate(m.created_at))),
+      h('td',{},acts));
+  });
+  return h('div',{class:'tw'},h('table',{},h('thead',{},h('tr',{},...['PREVIEW','MOD','CREATOR','IP ADDRESS','STATUS','ACTIONS'].map(x=>h('th',{},x)))),h('tbody',{},tr)));
+}
+
+function bansView(){
+  const ip=h('input',{placeholder:'e.g. 203.0.113.7',spellcheck:'false',maxlength:'45'});
+  const why=h('input',{placeholder:'reason (optional)',maxlength:'200'});
+  const add=h('div',{class:'panel two'},
+    h('div',{class:'fld'},h('label',{},'IP ADDRESS'),ip),h('div',{class:'fld'},h('label',{},'REASON'),why),
+    h('div',{class:'fld full'},h('div',{},h('button',{class:'btn go',type:'button',onclick:()=>{if(ip.value.trim())ban(ip.value.trim(),why.value)}},'BAN IP'))));
+  const list=bans.length?h('div',{class:'tw'},h('table',{style:'min-width:600px'},
+    h('thead',{},h('tr',{},...['IP ADDRESS','REASON','BANNED ON',''].map(x=>h('th',{},x)))),
+    h('tbody',{},bans.map(b=>h('tr',{},h('td',{},h('span',{class:'ip'},b.ip)),h('td',{},b.reason||'—'),h('td',{},fmtDate(b.created_at)),
+      h('td',{},h('button',{class:'btn sm',type:'button',onclick:()=>unban(b.ip)},'UNBAN'))))))):h('div',{class:'empty'},'NO BANNED IPS');
+  return h('div',{},add,list);
+}
+
+if(token)enter();
+</script>
+</body>
+</html>

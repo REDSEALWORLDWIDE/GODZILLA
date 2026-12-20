@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-en="GODZILLA // Mods" data-ja="ゴジラ // MOD">GODZILLA // Mods</title>
+<meta name="description" content="Community mods for GODZILLA on Xbox 360. discord.gg/br8YemqVMw">
+<meta name="theme-color" content="#e3061b">
+<link rel="icon" href="cover.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="nav.css">
+<link rel="stylesheet" href="mods.css">
+</head>
+<body>
+<div class="fx" id="vig"></div><div class="fx" id="scan"></div><div class="fx" id="sweep"></div>
+<div class="corner c1"></div><div class="corner c2"></div><div class="corner c3"></div><div class="corner c4"></div>
+<header>
+  <div class="bar"><span class="seg"></span><span class="dot"></span><span>XBOX 360</span><span class="dot"></span><span class="seg r"></span></div>
+  <h1 data-text="GODZILLA">GODZILLA</h1>
+  <div class="sub"><span class="line"></span><span class="jp">ゴジラ</span><span class="line r"></span></div>
+  <nav id="topnav">
+    <a href="./" data-en="HOME" data-ja="ホーム">HOME</a>
+    <a href="wiki.html" data-en="KAIJU" data-ja="怪獣">KAIJU</a>
+    <a href="mods.html" class="on" data-en="MODS" data-ja="MOD">MODS</a>
+    <button id="langBtn" type="button">日本語</button>
+  </nav>
+</header>
+
+<main>
+  <div class="sec"><span id="secTitle">MOD LIBRARY</span><i></i><button id="upBtn" class="btn" type="button" data-en="+ UPLOAD MOD" data-ja="+ MODを投稿">+ UPLOAD MOD</button></div>
+
+  <form id="upForm" class="panel two" hidden autocomplete="off" novalidate>
+    <div class="fld"><label for="fTitle" data-en="TITLE" data-ja="タイトル">TITLE</label><input id="fTitle" name="title" maxlength="80" required></div>
+    <div class="fld"><label for="fCreator" data-en="CREATOR NAME" data-ja="作者名">CREATOR NAME</label><input id="fCreator" name="creator" maxlength="32" required></div>
+    <div class="fld full"><label for="fDesc" data-en="DESCRIPTION" data-ja="説明">DESCRIPTION</label><textarea id="fDesc" name="description" maxlength="1000" required></textarea></div>
+    <div class="fld"><label for="fImg" data-en="IMAGE (PNG / JPG / GIF / WEBP)" data-ja="画像 (PNG / JPG / GIF / WEBP)">IMAGE (PNG / JPG / GIF / WEBP)</label><input id="fImg" name="image" type="file" accept="image/png,image/jpeg,image/gif,image/webp" required></div>
+    <div class="fld"><label for="fFile" data-en="MOD FILE" data-ja="MODファイル">MOD FILE</label><input id="fFile" name="file" type="file" required></div>
+    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="fld full">
+      <div class="note" id="upNote"></div>
+      <div><button id="upSend" class="btn go" type="submit" data-en="SUBMIT" data-ja="送信">SUBMIT</button></div>
+      <div class="prog" id="prog" hidden><i></i></div>
+      <div class="msg" id="upMsg"></div>
+    </div>
+  </form>
+
+  <div id="crumb"></div>
+  <div id="list"></div>
+</main>
+
+<script src="lang.js"></script>
+<script src="mods-config.js"></script>
+<script>
+const API=String(window.MODS_API||'').replace(/\/+$/,'');
+const READY=API&&!/YOUR-SUBDOMAIN/.test(API);
+const S={
+ en:{lib:'MOD LIBRARY',works:'WORKS BY',all:'← ALL MODS',by:'BY',dl:'DOWNLOAD',wait:'Waiting for approval.',pend:'PENDING',
+  empty:'NO MODS HERE YET',load:'LOADING...',offline:'MOD SERVER OFFLINE',dls:'DOWNLOADS',
+  note:'Every mod is reviewed before its download unlocks. Until then it appears with "Waiting for approval." Max file: {f} MB, image: {i} MB. Your IP address is logged with each upload.',
+  sending:'UPLOADING...',done:'SUBMITTED! Your mod is listed now — the download unlocks once it is approved.',
+  need:'Please fill in every field.',bigF:'Mod file is too large (max {f} MB).',bigI:'Image is too large (max {i} MB).',net:'Could not reach the mod server.'},
+ ja:{lib:'MODライブラリ',works:'作者：',all:'← すべてのMOD',by:'作者',dl:'ダウンロード',wait:'承認待ち。',pend:'承認待ち',
+  empty:'まだMODはありません',load:'読み込み中...',offline:'MODサーバーに接続できません',dls:'ダウンロード',
+  note:'すべてのMODは審査後にダウンロードが解放されます。それまでは「承認待ち。」と表示されます。最大サイズ：ファイル {f} MB、画像 {i} MB。投稿時にIPアドレスが記録されます。',
+  sending:'アップロード中...',done:'送信しました！MODは一覧に表示されます。承認後にダウンロードが解放されます。',
+  need:'すべての項目を入力してください。',bigF:'MODファイルが大きすぎます（最大 {f} MB）。',bigI:'画像が大きすぎます（最大 {i} MB）。',net:'MODサーバーに接続できません。'}};
+const T=(k,v)=>S[SiteLang.get()][k].replace(/\{(\w)\}/g,(_,x)=>v&&v[x]!=null?v[x]:'');
+const $=id=>document.getElementById(id);
+const creator=(new URLSearchParams(location.search).get('creator')||'').trim();
+let mods=null,failed=false,limits={file:40,image:5};
+
+function size(b){return b>=1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' KB'}
+
+function card(m,i){
+  const el=document.createElement('article');el.className='card';el.style.animationDelay=(i%6)*60+'ms';
+  const pic=document.createElement('div');pic.className='pic';
+  const img=document.createElement('img');img.alt='';img.loading='lazy';img.src=API+'/api/mods/'+m.id+'/image';img.onerror=()=>{img.style.display='none'};
+  pic.appendChild(img);
+  const ok=m.status==='approved';
+  if(!ok){const s=document.createElement('span');s.className='st';s.textContent=T('pend');pic.appendChild(s)}
+  const no=document.createElement('div');no.className='no';no.textContent='No.'+String(i+1).padStart(2,'0');
+  const h=document.createElement('h2');h.textContent=m.title;
+  const by=document.createElement('a');by.className='by';by.href='mods.html?creator='+encodeURIComponent(m.creator);
+  const bs=document.createElement('span');bs.textContent=T('by');const bb=document.createElement('b');bb.textContent=m.creator;by.append(bs,bb);
+  const p=document.createElement('p');p.textContent=m.description;
+  const meta=document.createElement('div');meta.className='meta';meta.textContent=size(m.size)+'  //  '+m.downloads+' '+T('dls');
+  let dl;
+  if(ok){dl=document.createElement('a');dl.className='dl';dl.href=API+'/api/mods/'+m.id+'/download';dl.textContent=T('dl')}
+  else{dl=document.createElement('span');dl.className='dl wait';dl.textContent=T('wait')}
+  el.append(pic,no,h,by,p,meta,dl);return el;
+}
+
+function draw(){
+  const list=$('list'),crumb=$('crumb');list.innerHTML='';crumb.innerHTML='';
+  $('secTitle').textContent=creator?T('works')+' '+creator:T('lib');
+  $('upNote').textContent=T('note',{f:limits.file,i:limits.image});
+  if(creator){const c=document.createElement('div');c.className='crumb';const a=document.createElement('a');a.className='btn';a.href='mods.html';a.textContent=T('all');c.appendChild(a);crumb.appendChild(c)}
+  const say=t=>{const d=document.createElement('div');d.className='empty';d.textContent=t;list.appendChild(d)};
+  if(!READY||failed)return say(T('offline'));
+  if(!mods)return say(T('load'));
+  if(!mods.length)return say(T('empty'));
+  const g=document.createElement('div');g.className='grid';mods.forEach((m,i)=>g.appendChild(card(m,i)));list.appendChild(g);
+}
+
+async function load(){
+  if(!READY){draw();return}
+  try{
+    const r=await fetch(API+'/api/mods'+(creator?'?creator='+encodeURIComponent(creator):''));
+    if(!r.ok)throw 0;const j=await r.json();mods=j.mods;if(j.limits)limits=j.limits;failed=false;
+  }catch(e){failed=true}
+  draw();
+}
+
+/* ---------- upload ---------- */
+const form=$('upForm'),msg=$('upMsg');
+$('upBtn').onclick=()=>{form.hidden=!form.hidden;if(!form.hidden)$('fTitle').focus()};
+if(creator)$('fCreator').value=creator;
+function say(t,c){msg.textContent=t;msg.className='msg '+(c||'')}
+form.addEventListener('submit',e=>{
+  e.preventDefault();say('');
+  if(!READY)return say(T('offline'),'err');
+  const fd=new FormData(form),img=$('fImg').files[0],file=$('fFile').files[0];
+  if(!fd.get('title').trim()||!fd.get('creator').trim()||!fd.get('description').trim()||!img||!file)return say(T('need'),'err');
+  if(file.size>limits.file*1048576)return say(T('bigF',{f:limits.file}),'err');
+  if(img.size>limits.image*1048576)return say(T('bigI',{i:limits.image}),'err');
+  const btn=$('upSend'),prog=$('prog'),bar=prog.firstElementChild;btn.disabled=true;prog.hidden=false;bar.style.width='0';say(T('sending'));
+  const x=new XMLHttpRequest();x.open('POST',API+'/api/mods');
+  x.upload.onprogress=ev=>{if(ev.lengthComputable)bar.style.width=(ev.loaded/ev.total*100)+'%'};
+  x.onerror=()=>{btn.disabled=false;prog.hidden=true;say(T('net'),'err')};
+  x.onload=()=>{
+    btn.disabled=false;prog.hidden=true;let j={};try{j=JSON.parse(x.responseText)}catch(_){}
+    if(x.status>=200&&x.status<300){say(T('done'),'ok');const c=fd.get('creator');form.reset();$('fCreator').value=c;load()}
+    else say(j.error||('Error '+x.status),'err');
+  };
+  x.send(fd);
+});
+
+SiteLang.on(draw);
+load();
+</script>
+</body>
+</html>
