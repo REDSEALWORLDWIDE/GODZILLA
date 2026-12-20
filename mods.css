@@ -1,10 +1,15 @@
 /* Shared style for mods.html and admin/ — same HUD look as wiki.html */
 :root{--red:#e3061b;--hot:#ff2b3c;--dim:#5a0008}
 *{box-sizing:border-box}
-html,body{margin:0;background:#000;color:#fff;font-family:'Orbitron','Noto Sans JP',sans-serif;-webkit-font-smoothing:antialiased}
-body{background:radial-gradient(ellipse at 50% 100%,rgba(130,0,14,.5),transparent 60%) fixed,
-  repeating-linear-gradient(0deg,rgba(255,30,50,.05) 0 1px,transparent 1px 48px) fixed,
-  repeating-linear-gradient(90deg,rgba(255,30,50,.05) 0 1px,transparent 1px 48px) fixed,#000}
+html,body{margin:0;color:#fff;font-family:'Orbitron','Noto Sans JP',sans-serif;-webkit-font-smoothing:antialiased}
+html{background:#000;min-height:100%}
+/* Background lives on a viewport-sized fixed layer, so the red glow always starts at the very bottom of the screen
+   (a background on <body> stops where the content ends and leaves a black bar on short pages). */
+body{background:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 100%,rgba(130,0,14,.5),transparent 60%),
+  repeating-linear-gradient(0deg,rgba(255,30,50,.05) 0 1px,transparent 1px 48px),
+  repeating-linear-gradient(90deg,rgba(255,30,50,.05) 0 1px,transparent 1px 48px),#000}
 
 /* ---------- overlays ---------- */
 .fx{position:fixed;inset:0;pointer-events:none}
